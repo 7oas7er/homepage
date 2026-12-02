@@ -98,7 +98,7 @@
       return;
     }
 
-    fetch("projects.json?v=4")
+    fetch("projects.json?v=5")
       .then(function (res) {
         if (!res.ok) {
           throw new Error("HTTP " + res.status);
