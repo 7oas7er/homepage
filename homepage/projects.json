@@ -38,5 +38,11 @@
     "production": "https://longwayhome.7oas7er.com",
     "staging": "https://longwayhome-stg.7oas7er.com",
     "repository": "https://github.com/7oas7er/long-way-home"
+  },
+  {
+    "id": "swiss-army-knife",
+    "name": "Swiss Army Knife",
+    "description": "Swiss Army Knife is a local macOS menu-bar remote control for work web apps that are slow to use by hand. It drives your already logged-in Chrome, reads what you ask for, and builds reports — it never decides anything for you. Today it covers Novatime (approvals and vacation days) and SAP VIM (invoice work list, send-back, and approve). There is no public web host: it runs as a personal Electron panel on your Mac, with no backend and no AI service. The repository stays private because the tool talks to company systems.",
+    "repository": "https://github.com/7oas7er/swiss-army-knife"
   }
 ]
