@@ -68,6 +68,12 @@ test("projects.json lists known sibling apps with real hosts", () => {
     byId["long-way-home"].repository,
     "https://github.com/7oas7er/long-way-home"
   );
+  assert.equal(
+    byId["swiss-army-knife"].repository,
+    "https://github.com/7oas7er/swiss-army-knife"
+  );
+  assert.equal(byId["swiss-army-knife"].production, undefined);
+  assert.equal(byId["swiss-army-knife"].staging, undefined);
   for (const p of projects) {
     assert.ok(
       typeof p.description === "string" && p.description.length > 80,
@@ -102,6 +108,22 @@ test("Homepage.renderProjects emits headline, description, and links", () => {
   assert.match(html, /<font face="Verdana/);
   assert.doesNotMatch(html, /<tr[\s>]/);
   assert.doesNotMatch(html, /<table[\s>]/);
+});
+
+test("Homepage.renderProjects omits missing production and staging links", () => {
+  const Homepage = loadHomepage();
+  const html = Homepage.renderProjects([
+    {
+      id: "local-only",
+      name: "Local Only",
+      description: "A private desktop tool with no public web host yet.",
+      repository: "https://github.com/example/local-only",
+    },
+  ]);
+  assert.match(html, />repository</);
+  assert.match(html, /href="https:\/\/github\.com\/example\/local-only"/);
+  assert.doesNotMatch(html, />production</);
+  assert.doesNotMatch(html, />staging</);
 });
 
 test("Homepage.bumpVisitorCounter increments local storage", () => {
