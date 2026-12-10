@@ -85,7 +85,7 @@ Never commit `.tfstate`, `terraform.tfvars`, API tokens, or AWS keys. Setup note
 
 ## Observability
 
-**Grafana Cloud Free** only: synthetics (site + `/api/health`), CloudWatch scrape (`AWS/Lambda`, `AWS/CloudFront` incl. OriginLatency), Cloudflare edge analytics (via GraphQL into Grafana), GitHub Actions panels. Dual env dashboards: `Homepage — Production` / `Homepage — Staging`. Do not add a second monitoring SaaS. Shared Infinity + GitHub plugin: platform `shared-obs`. Cloudflare remains DNS/edge (plus analytics pulled into Grafana)—not an APM product. Layout: [`docs/grafana-dashboard-template.md`](docs/grafana-dashboard-template.md).
+**Grafana Cloud Free** only: synthetics (site + `/api/health`), CloudWatch panels via shared DS `cloudwatch-platform` (optional per-app scrape until paused), Cloudflare edge analytics (via GraphQL into Grafana), GitHub Actions panels. Dual env dashboards: `Homepage — Production` / `Homepage — Staging`. Do not add a second monitoring SaaS. Shared Infinity + CloudWatch DS + GitHub plugin: platform `shared-obs`. Cloudflare remains DNS/edge (plus analytics pulled into Grafana)—not an APM product. Layout: [`docs/grafana-dashboard-template.md`](docs/grafana-dashboard-template.md).
 
 ## Security principles
 

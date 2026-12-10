@@ -9,7 +9,8 @@ Platform pattern: `app-observability`. Dashboard layout: [`docs/grafana-dashboar
 
 - Project label: `project=homepage`.
 - Critical API synthetic: `/api/health` static stub (stg + prod).
-- Scrape: `AWS/CloudFront` (incl. OriginLatency); drop `AWS/Lambda` once scrapes no longer need it.
+- CloudWatch panels: shared DS uid `cloudwatch-platform` (platform `shared-obs`); CloudFront `us-east-1` + `Region=Global`.
+- Scrape: optional (`enable_cloudwatch_scrape`); pause in gitignored tfvars after live panels are applied. No `AWS/Lambda` (static site).
 - Dashboards: `Homepage — Production` / `Homepage — Staging` — JSON at `infra/terraform/grafana/dashboards/homepage-prod.json` and `homepage-stg.json` (regenerate with `python3 infra/terraform/grafana/scripts/generate-env-dashboards.py`).
 - Stack service account name used for publish: `homepage-terraform`.
 - Probe script: `infra/terraform/grafana/scripts/probe-cloudflare-graphql.sh`.

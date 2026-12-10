@@ -12,7 +12,7 @@ Reference implementation:
 - Terraform: `grafana_folder` + `grafana_dashboard` `for_each` over those files (inject
   `cf_zone` / `gh_owner` / `gh_repo` textbox defaults from tfvars)
 
-Platform wiring (Infinity + GitHub **plugin**): [`7oas7er/platform`](https://github.com/7oas7er/platform) `shared-obs`. App root owns folder, dashboards, synthetics, CloudWatch scrape, per-app GitHub DS only — see [ADR 0004](adr/0004-grafana-first-observability.md) and [ADR 0007](adr/0007-shared-edge-and-obs-platform.md).
+Platform wiring (Infinity + GitHub **plugin** + shared CloudWatch DS `cloudwatch-platform`): [`7oas7er/platform`](https://github.com/7oas7er/platform) `shared-obs` ([platform ADR 0004](https://github.com/7oas7er/platform/blob/staging/docs/adr/0004-shared-cloudwatch-datasource.md)). App root owns folder, dashboards, synthetics, optional CloudWatch scrape (pause after panel migration), per-app GitHub DS only — see [ADR 0004](adr/0004-grafana-first-observability.md) and [ADR 0007](adr/0007-shared-edge-and-obs-platform.md).
 
 ## Shape
 
@@ -34,10 +34,11 @@ distribution `Name` tag, and synthetic probe jobs. Do not mix prod and stg serie
 
 | Name | Type | Notes |
 |------|------|--------|
-| `datasource` | Prometheus | Grafana Cloud / CloudWatch scrape |
+| `datasource` | Prometheus | Grafana Cloud synthetics (and scrape leftovers while enabled) |
 | `loki` | Loki | Synthetic check logs |
 | `infinity` | Infinity | Default uid `infinity-cloudflare` (platform) |
 | `github` | GitHub | Default uid `github-<slug>` (app DS) |
+| *(hardcoded)* | CloudWatch | uid `cloudwatch-platform` (platform shared-obs) for AWS metric panels |
 | `cf_zone` | textbox | Zone tag; Terraform injects from `cloudflare_zone_tag` |
 | `gh_owner` / `gh_repo` | textbox (often hidden) | Terraform injects; used by CI panels + commit annotations |
 
@@ -45,9 +46,9 @@ distribution `Name` tag, and synthetic probe jobs. Do not mix prod and stg serie
 
 Keep this order and these row titles (env-specific hostnames/jobs inside panels):
 
-1. **Traffic — request rate (req/s)** — five fixed windows (see below). CF Adaptive: `count / bucket_seconds` (`datetimeMinute` → `/60`, `datetimeHour` → `/3600`); year CloudWatch: PromQL `rate(…[1h])` (already /s). Use rate, not absolute bucket counts, so hour/day/month y-scales are comparable.
-2. **Errors — 4xx / 5xx (% of requests; CF Adaptive ≤30d; year = CloudWatch)** — y-axis 0–100%. CF Adaptive: one query per panel selecting `ratio { status4xx status5xx }` (Cloudflare's `count(4xx|5xx) / count` per time bucket, 0–1) plotted with unit `percentunit`, no panel transforms. Do **not** split total/4xx/5xx into separate queries + `joinByField` + `calculateField`: the join suffixes field display names with the refId (`total A`, `4xx B`), the by-name lookup misses, and `parseFloat("4xx…")` = 4 yields a flat 400% (pinned at 100%). Year: CloudWatch `4xxErrorRate` / `5xxErrorRate` via Prom (already %).
-3. **Latency — origin (CloudFront) + CF `originResponseDurationMs`**
+1. **Traffic — request rate (req/s)** — five fixed windows (see below). CF Adaptive: `count / bucket_seconds` (`datetimeMinute` → `/60`, `datetimeHour` → `/3600`); year CloudWatch: `Requests` Sum → `m1/PERIOD(m1)` via uid `cloudwatch-platform`. Use rate, not absolute bucket counts, so hour/day/month y-scales are comparable.
+2. **Errors — 4xx / 5xx (% of requests; CF Adaptive ≤30d; year = CloudWatch)** — y-axis 0–100%. CF Adaptive: one query per panel selecting `ratio { status4xx status5xx }` (Cloudflare's `count(4xx|5xx) / count` per time bucket, 0–1) plotted with unit `percentunit`, no panel transforms. Do **not** split total/4xx/5xx into separate queries + `joinByField` + `calculateField`: the join suffixes field display names with the refId (`total A`, `4xx B`), the by-name lookup misses, and `parseFloat("4xx…")` = 4 yields a flat 400% (pinned at 100%). Year: CloudWatch `4xxErrorRate` / `5xxErrorRate` Average via `cloudwatch-platform` (already %).
+3. **Latency — origin (CloudFront `OriginLatency` via `cloudwatch-platform`) + CF `originResponseDurationMs`**
 4. **Synthetics — availability** — site + critical API uptime stats, success/latency charts, check logs
 5. **Cloudflare — volume** — bandwidth, visits, status mix
 6. **Cloudflare — cache & bots** — cache status, verified bots, countries
@@ -66,7 +67,7 @@ Metric tiles use **panel `timeFrom`**, not the dashboard picker alone — so hou
 | Last day | `now-1d` | Cloudflare Adaptive (`datetimeHour`) |
 | Last week | `now-7d` | Cloudflare Adaptive (`datetimeHour`) |
 | Last month | `now-29d` | Cloudflare Adaptive (`datetimeHour`) — Free max span ≈ 30d; use **29d** so inclusive bounds stay under `maxDuration`; **no** `datetimeDay_ASC` |
-| Last year | `now-365d` | Intended CloudWatch history — **but** scrape→Prometheus on Grafana Cloud Free only retains **14 days**, so year tiles stay empty unless you add a native CloudWatch DS or upgrade retention |
+| Last year | `now-365d` | Shared CloudWatch DS `cloudwatch-platform` (AWS ~15 months; CloudFront `us-east-1`, `DistributionId` + `Region=Global`) |
 
 ## Formatting / layout
 
@@ -83,13 +84,14 @@ Metric tiles use **panel `timeFrom`**, not the dashboard picker alone — so hou
 - Fixed-window Infinity panels must use **`${__timeFrom:date:iso}` / `${__timeTo:date:iso}`** (Infinity backend macros). Do **not** use Grafana `${__from}` / `${__to}` — those follow the dashboard picker only, so panel `timeFrom` (hour/day/week/month) is ignored and longer tiles look empty.
 - Filter by `clientRequestHTTPHost` for the env host; zone via `${cf_zone}`.
 - Latency: use `avg.originResponseDurationMs` — Free does **not** entitle edge TTFB (`edgeTimeToFirstByteMs`).
-- Year-window traffic/errors: today query Prometheus metrics from CloudWatch scrape (`project=<slug>`, CloudFront `Name=<env>-<slug>-site-distribution`). That path cannot show a calendar year on Grafana Cloud Free (14-day metrics retention). True year history needs a native CloudWatch data source (AWS retains ~15 months) or a paid Grafana retention tier.
+- Year-window traffic/errors and all CloudFront **OriginLatency** series: query shared CloudWatch DS uid **`cloudwatch-platform`** (do not recreate in the app). CloudFront: region `us-east-1`, dimensions `DistributionId` + `Region=Global`, account `877710816497`. Prefer the env’s Terraform `distribution_id` (GitHub `AWS_DISTRIBUTION_ID`) over scrape `Name` tags.
+- Do **not** point AWS metric panels at Prometheus `aws_*` scrape series once the live DS is wired.
 
 ## CloudWatch scrape expectations
 
-- Scrape `AWS/CloudFront` (include **`OriginLatency` Average**) and app compute (e.g. `AWS/Lambda`). Prefer **900s** interval (GMD cost); split jobs / region overrides when useful (Lambda → app region, CloudFront → `us-east-1`).
-- Keep-list floor: Lambda Invocations/Errors/Throttles/Duration Average; CF Requests/5xxErrorRate/OriginLatency (avoid BytesDownloaded / 4xx / TotalErrorRate / Duration Maximum unless a panel needs them).
-- Label `project=<slug>`. No dedicated “CloudWatch section” on the dashboard — scrape feeds origin latency + short-retention Prom series (not a full year on Free).
+- Optional while dashboards still need it; after panels use `cloudwatch-platform`, set `enable_cloudwatch_scrape = false` in gitignored grafana tfvars and apply to stop idle GetMetricData.
+- If scrape remains: `AWS/CloudFront` (include **`OriginLatency` Average**) and app compute when present (e.g. `AWS/Lambda`). Prefer **900s** interval; CloudFront → `us-east-1`.
+- Keep-list floor (scrape): CF Requests/5xxErrorRate/OriginLatency (avoid BytesDownloaded / TotalErrorRate / Duration Maximum unless a panel needs them). Label `project=<slug>`. No dedicated “CloudWatch section” on the dashboard.
 
 ## GitHub CI panels
 
@@ -101,7 +103,7 @@ Metric tiles use **panel `timeFrom`**, not the dashboard picker alone — so hou
 1. Copy/adapt `generate-env-dashboards.py` — replace product title, slug, hosts, probe job names, CloudFront `Name` tags, GitHub DS uid, workflow file names, `project=` label in PromQL.
 2. Emit `<slug>-prod.json` / `<slug>-stg.json`; wire `for_each` in `dashboard.tf` like Homepage.
 3. Update product overlay rule (`*-observability.mdc`) with paths and synthetic API path.
-4. Apply app `infra/terraform/grafana/` after synthetics URLs and CloudWatch scrape exist for that env.
-5. Do **not** recreate Infinity or the GitHub catalog plugin in the app.
+4. Apply app `infra/terraform/grafana/` after synthetics URLs exist; CloudWatch panels need platform `cloudwatch-platform` already applied. Pause per-app scrape in tfvars when ready.
+5. Do **not** recreate Infinity, the GitHub catalog plugin, or the shared CloudWatch DS in the app.
 
 Anti-pattern: a single “overview” dashboard that mixes prod+stg or relies on the global time picker instead of fixed windows for the top metric rows.

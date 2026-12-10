@@ -1,8 +1,8 @@
 # Homepage — Grafana Cloud observability
 
-Observability for Homepage lives in **Grafana Cloud Free** (synthetics, CloudWatch scrape, Cloudflare edge analytics via GraphQL, GitHub Actions). Cloudflare stays DNS/edge only — metrics are **pulled into** Grafana; do not add a second monitoring SaaS in Cloudflare.
+Observability for Homepage lives in **Grafana Cloud Free** (synthetics, on-demand CloudWatch panels via platform DS `cloudwatch-platform`, optional CloudWatch scrape, Cloudflare edge analytics via GraphQL, GitHub Actions). Cloudflare stays DNS/edge only — metrics are **pulled into** Grafana; do not add a second monitoring SaaS in Cloudflare.
 
-CloudWatch scrape is enabled by default (`enable_cloudwatch_scrape = true`). Org RCP `ManagedAccountResourceControlPolicy` must exempt Grafana Labs account `008923505280` from the outside-org `sts:*` deny, or AssumeRole fails with `aws_authentication_error`.
+CloudWatch scrape remains enabled by default in code (`enable_cloudwatch_scrape = true`) so apply stays non-destructive until Frank pauses it. After this root’s dashboards are applied with live CloudWatch panels, set `enable_cloudwatch_scrape = false` in gitignored `terraform.tfvars` and re-apply to drop the Cloud Provider scrape job (IAM role kept). Org RCP must exempt Grafana Labs account `008923505280` from the outside-org `sts:*` deny, or AssumeRole fails with `aws_authentication_error`.
 
 ## What this root manages
 
@@ -68,11 +68,11 @@ Platform template (structure / windows / Free limits / new-app checklist):
 
 Top rows use **fixed relative ranges** (hour / day / week / month / year):
 
-- **Requests / 4xx+5xx** — Cloudflare GraphQL Adaptive for ≤29d windows (`${__timeFrom}`/`${__timeTo}` so panel `timeFrom` is honored); **year panels query CloudWatch scrape → Prometheus** (Grafana Cloud Free retains metrics **14 days** — not a real year unless native CloudWatch DS / Pro)
-- **Latency** — CloudFront `OriginLatency` + Cloudflare `avg.originResponseDurationMs` (Free does **not** expose edge TTFB)
+- **Requests / 4xx+5xx** — Cloudflare GraphQL Adaptive for ≤29d windows (`${__timeFrom}`/`${__timeTo}` so panel `timeFrom` is honored); **year panels query shared CloudWatch DS** uid `cloudwatch-platform` (`AWS/CloudFront` in `us-east-1`, `DistributionId` + `Region=Global`)
+- **Latency** — CloudFront `OriginLatency` via `cloudwatch-platform` + Cloudflare `avg.originResponseDurationMs` (Free does **not** expose edge TTFB)
 - Month window is `now-29d` with hourly buckets (`datetimeDay_ASC` is not a valid Adaptive orderBy; `now-30d` can exceed Free `maxDuration`)
 
-Below that: synthetics (env-scoped site + `/api/health`); Cloudflare volume / cache & bots / paths & firewall; GitHub CI. CloudWatch scrape remains for year-window / OriginLatency series only (no dedicated CloudWatch dashboard section).
+Below that: synthetics (env-scoped site + `/api/health`); Cloudflare volume / cache & bots / paths & firewall; GitHub CI. No dedicated CloudWatch dashboard section — AWS series are embedded in traffic / errors / latency only. Do **not** recreate `cloudwatch-platform` here (platform `shared-obs`).
 
 Infinity GraphQL panels must put the query in `url_options.body_graphql_query` (or `url_options.data`). A top-level `data` field is ignored by the backend parser, so Cloudflare gets an empty query, returns `null`, and Infinity surfaces a misleading “JSONata / paths” frame error.
 
@@ -82,7 +82,7 @@ Regenerate JSON after layout edits:
 python3 infra/terraform/grafana/scripts/generate-env-dashboards.py
 ```
 
-CloudWatch scrape (**900s**): CloudFront Requests/5xxErrorRate/OriginLatency (no Lambda — static site; ADR 0009). After changing `cloudwatch.tf`, `terraform apply` this root so Grafana re-exports the metric before latency panels fill in.
+CloudWatch scrape (**900s**, optional): CloudFront Requests/5xxErrorRate/OriginLatency (no Lambda — static site; ADR 0009). Dashboards no longer depend on scrape series; pause with `enable_cloudwatch_scrape = false` after apply.
 
 ## Apply
 
@@ -98,7 +98,7 @@ AWS profile: `7oas7er`. Tokens may also be supplied via `GRAFANA_*` env vars whe
 
 ## Notes
 
-- Set `enable_cloudwatch_scrape = false` in `terraform.tfvars` to remove the Cloud Provider AWS account + scrape job without deleting the IAM role.
+- Set `enable_cloudwatch_scrape = false` in `terraform.tfvars` to remove the Cloud Provider AWS account + scrape job without deleting the IAM role (recommended once live `cloudwatch-platform` panels are applied).
 - Set `enable_cloudflare_edge = false` to skip Cloudflare zoneTag dashboard wiring; `enable_github_ci = false` skips DS `github-homepage`.
 - CloudWatch scrape covers `eu-north-1` and `us-east-1` on one job (CloudFront metrics live in `us-east-1`). Interval **900s**.
 - Tagged AWS resources (`Name` tags on Homepage) improve metric discovery.
