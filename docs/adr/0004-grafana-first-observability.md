@@ -16,3 +16,4 @@ Multiple monitoring SaaS products (Checkly, Datadog, New Relic, Cloudflare as a 
 - Terraform for observability lives under `infra/terraform/grafana/`.
 - Agents must not “helpfully” add Checkly/Datadog/etc. or turn Cloudflare into application monitoring.
 - App dashboards follow the dual-env template in [`docs/grafana-dashboard-template.md`](../grafana-dashboard-template.md) (Production + Staging; fixed-window traffic/errors/latency; synthetics; Cloudflare edge; GitHub CI) — same pattern as Homepage and Netrunner.
+- CloudFront / other AWS metric panels query the shared live CloudWatch DS uid `cloudwatch-platform` from [`7oas7er/platform`](https://github.com/7oas7er/platform) `shared-obs` ([platform ADR 0004](https://github.com/7oas7er/platform/blob/staging/docs/adr/0004-shared-cloudwatch-datasource.md)); do not recreate that DS here. Per-app CloudWatch scrape (`enable_cloudwatch_scrape`) may be paused in gitignored tfvars after dashboards are applied.
