@@ -34,6 +34,12 @@ Instructions for Cursor (and similar) agents working in this repo. Platform rule
 - Grafana: `GRAFANA_*` or gitignored `infra/terraform/grafana/terraform.tfvars`.
 - GitHub deploy/plan: Environment secrets and vars; OIDC for AWS — no long-lived access keys in GitHub.
 
+## Cost guardrail
+
+- Source of truth: [`7oas7er/platform` `docs/cost-guardrail.md`](https://github.com/7oas7er/platform/blob/main/docs/cost-guardrail.md) (do not hard-code the target here).
+- Any infra or monitoring change (alarms, CloudWatch/Grafana scrapes or polling, Lambda, Bedrock, always-on resources) must state estimated monthly cost, free-tier impact, and a cheaper alternative considered in the PR description.
+- If a request could push cost past that target, raise the concern and propose a cheaper option **before** implementing — even when the request asks for the expensive path.
+
 ## Definition of done (checklist)
 
 Before considering a task finished:
@@ -47,6 +53,7 @@ Before considering a task finished:
 7. [ ] If `homepage/` JS changed: expect CodeQL on the PR (`docs/codeql.md`); fix real findings, don’t blanket-suppress.
 8. [ ] If asked for a PR: target **`staging`** unless Frank asked for a promote-to-`main` PR.
 9. [ ] Docs updated when behavior or operator steps change (README, runbooks under `infra/terraform/docs/`, or this file). Optional: `pre-commit install` locally (`.pre-commit-config.yaml`).
+10. [ ] Infra/monitoring changes: PR states estimated monthly cost, free-tier impact, and cheaper alternative considered; if the change could exceed the [cost guardrail](https://github.com/7oas7er/platform/blob/main/docs/cost-guardrail.md), concern + cheaper option were raised before implementation.
 
 ## Explicit non-goals (unless Frank overrides in writing)
 
