@@ -43,7 +43,6 @@ Examples for `stg`:
 - `stg-homepage-access-logs-bucket`
 - `stg-homepage-health-bucket`
 - `stg-homepage-health-function`
-- `stg-homepage-health-errors-alarm` / `…-throttles-alarm` / `…-site-5xx-alarm`
 - `stg-homepage-health-role`
 - `stg-homepage-github-deploy-role`
 - `stg-homepage-site-oac`
@@ -74,9 +73,9 @@ Each env module creates a private `{env}-homepage-access-logs-bucket` (SSE-S3, B
 ## Lambda logs and CloudWatch alarms
 
 - High-scores Lambda log group `/aws/lambda/{env}-homepage-health-function` is managed in Terraform with **14-day** retention (override via `lambda_log_retention_days`).
-- Metric alarms (no SNS yet — visible in the CloudWatch console; Grafana remains the primary external monitor):
-  - Lambda **Errors** and **Throttles** (eu-north-1)
-  - CloudFront **5xxErrorRate** > 5% (us-east-1, Global dimension)
+- Metric alarms (module `enable_cloudwatch_alarms`, default `true`; **prod only** — stg sets `false` to free CloudWatch alarm quota; Grafana synthetics remain the primary stg monitor):
+  - Lambda **Errors** and **Throttles** (eu-north-1): `prod-homepage-health-errors-alarm` / `…-throttles-alarm`
+  - CloudFront **5xxErrorRate** > 5% (us-east-1, Global dimension): `prod-homepage-site-5xx-alarm`
 - Existing log groups are adopted via `import` blocks in `envs/stg/imports.tf` and `envs/prod/imports.tf`. After the first successful apply you can delete those blocks if you prefer; leaving them is harmless once the resource is in state.
 
 ## Cloudflare origin verify
