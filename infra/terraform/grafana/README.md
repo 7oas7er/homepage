@@ -66,13 +66,13 @@ Platform template (structure / windows / Free limits / new-app checklist):
 | Homepage — Production | `www.7oas7er.com` / `prod-homepage-site-distribution` |
 | Homepage — Staging | `www-stg.7oas7er.com` / `stg-homepage-site-distribution` |
 
-Top rows use **fixed relative ranges** (hour / day / week / month / year):
+Top rows use **fixed relative ranges** (hour / day / week / month / year for traffic & errors):
 
 - **Requests / 4xx+5xx** — Cloudflare GraphQL Adaptive for ≤29d windows (`${__timeFrom}`/`${__timeTo}` so panel `timeFrom` is honored); **year panels query shared CloudWatch DS** uid `cloudwatch-platform` (`AWS/CloudFront` in `us-east-1`, `DistributionId` + `Region=Global`)
-- **Latency** — CloudFront `OriginLatency` via `cloudwatch-platform` + Cloudflare `avg.originResponseDurationMs` (Free does **not** expose edge TTFB)
-- Month window is `now-29d` with hourly buckets (`datetimeDay_ASC` is not a valid Adaptive orderBy; `now-30d` can exceed Free `maxDuration`)
+- **Latency** — Infinity-only Cloudflare Adaptive edge TTFB + origin duration (`avg` + P50/P95); hour/day/week/month only (Adaptive ≤~30d; no year panel; no CloudWatch `OriginLatency`)
+- Month window is `now-29d` with hourly buckets (`datetimeDay_ASC` is not a valid Adaptive orderBy; `now-30d` can exceed Adaptive `maxDuration`)
 
-Below that: synthetics (env-scoped site + `/api/health`); Cloudflare volume / cache & bots / paths & firewall; GitHub CI. No dedicated CloudWatch dashboard section — AWS series are embedded in traffic / errors / latency only. Do **not** recreate `cloudwatch-platform` here (platform `shared-obs`).
+Below that: synthetics (env-scoped site + `/api/health`); Cloudflare volume / cache & bots / paths & firewall; GitHub CI. No dedicated CloudWatch dashboard section — AWS series are embedded in traffic / errors year panels only. Do **not** recreate `cloudwatch-platform` here (platform `shared-obs`).
 
 Infinity GraphQL panels must put the query in `url_options.body_graphql_query` (or `url_options.data`). A top-level `data` field is ignored by the backend parser, so Cloudflare gets an empty query, returns `null`, and Infinity surfaces a misleading “JSONata / paths” frame error.
 
