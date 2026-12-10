@@ -48,32 +48,8 @@ variable "access_logs_retention_days" {
   }
 }
 
-variable "lambda_log_retention_days" {
-  description = "CloudWatch Logs retention for the health Lambda log group (must be a value AWS accepts)."
-  type        = number
-  default     = 14
-
-  validation {
-    condition = contains([
-      1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653,
-    ], var.lambda_log_retention_days)
-    error_message = "lambda_log_retention_days must be a CloudWatch Logs-supported retention value."
-  }
-}
-
 variable "enable_cloudwatch_alarms" {
-  description = "Create CloudWatch metric alarms (Lambda Errors/Throttles + CloudFront 5xx). Disable for stg to conserve the account free-alarm quota; keep enabled for prod."
+  description = "Create the CloudFront 5xx metric alarm. Disable for stg to conserve the account free-alarm quota; keep enabled for prod."
   type        = bool
   default     = true
-}
-
-variable "high_scores_noncurrent_version_expiration_days" {
-  description = "Days to retain noncurrent versions of health objects before lifecycle expiration."
-  type        = number
-  default     = 90
-
-  validation {
-    condition     = var.high_scores_noncurrent_version_expiration_days >= 1 && var.high_scores_noncurrent_version_expiration_days <= 3650
-    error_message = "high_scores_noncurrent_version_expiration_days must be between 1 and 3650."
-  }
 }

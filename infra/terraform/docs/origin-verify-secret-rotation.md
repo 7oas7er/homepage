@@ -68,7 +68,7 @@ Confirm plan updates only the origin-verify ruleset header value for that env.
 ### 3. Verify
 
 - Browser: `https://www-stg.7oas7er.com` or `https://www.7oas7er.com` loads.
-- API: `GET /api/health` returns 200 through Cloudflare.
+- Health: `GET /api/health` returns 200 JSON through Cloudflare (static S3 object).
 - Direct CloudFront hostname still returns **403**.
 - Optional: Grafana synthetic checks for that env stay green for one interval.
 

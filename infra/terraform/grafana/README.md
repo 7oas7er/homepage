@@ -10,7 +10,7 @@ CloudWatch scrape is enabled by default (`enable_cloudwatch_scrape = true`). Org
 |----------|---------|
 | `shared-homepage-grafana-cloudwatch-role` | IAM role Grafana Labs assumes to read CloudWatch |
 | `grafana_cloud_provider_aws_account` | Links the AWS account to the Grafana stack |
-| `grafana_cloud_provider_aws_cloudwatch_scrape_job` | One job `homepage-cloudwatch`: Lambda + CloudFront, **900s** |
+| `grafana_cloud_provider_aws_cloudwatch_scrape_job` | One job `homepage-cloudwatch`: CloudFront, **900s** |
 | Synthetic HTTP checks | Prod/stg site + `/api/health` (prod: ≤2 EU probes @ 15m; stg: 1 probe @ 30m) |
 | Infinity data source | Cloudflare GraphQL edge traffic + firewall / rate-limit events (optional until token set) |
 | GitHub data source | Actions workflow runs / usage for deploy + terraform-plan (optional until token set) |
@@ -82,7 +82,7 @@ Regenerate JSON after layout edits:
 python3 infra/terraform/grafana/scripts/generate-env-dashboards.py
 ```
 
-CloudWatch scrape (**900s**): Lambda Invocations/Errors/Throttles/Duration Average; CloudFront Requests/5xxErrorRate/OriginLatency (dropped Duration Maximum, BytesDownloaded, 4xxErrorRate, TotalErrorRate — GMD Phase 2). After changing `cloudwatch.tf`, `terraform apply` this root so Grafana re-exports the metric before latency panels fill in.
+CloudWatch scrape (**900s**): CloudFront Requests/5xxErrorRate/OriginLatency (no Lambda — static site; ADR 0009). After changing `cloudwatch.tf`, `terraform apply` this root so Grafana re-exports the metric before latency panels fill in.
 
 ## Apply
 

@@ -1,6 +1,6 @@
 name: Dependency audit
 
-# Fail PRs (and pushes) that introduce high/critical npm advisories in test or Lambda deps.
+# Fail PRs (and pushes) that introduce high/critical npm advisories in test deps.
 # Dependabot still opens weekly update PRs to staging (see .github/dependabot.yml).
 on:
   push:
@@ -10,8 +10,6 @@ on:
     paths:
       - "tests/package.json"
       - "tests/package-lock.json"
-      - "infra/lambda/package.json"
-      - "infra/lambda/package-lock.json"
       - ".github/workflows/dependency-audit.yml"
   pull_request:
     branches:
@@ -20,8 +18,6 @@ on:
     paths:
       - "tests/package.json"
       - "tests/package-lock.json"
-      - "infra/lambda/package.json"
-      - "infra/lambda/package-lock.json"
       - ".github/workflows/dependency-audit.yml"
   workflow_dispatch:
 
@@ -39,7 +35,6 @@ jobs:
     timeout-minutes: 5
     outputs:
       tests: ${{ steps.filter.outputs.tests }}
-      lambda: ${{ steps.filter.outputs.lambda }}
       workflow: ${{ steps.filter.outputs.workflow }}
     steps:
       - name: Checkout
@@ -53,9 +48,6 @@ jobs:
             tests:
               - 'tests/package.json'
               - 'tests/package-lock.json'
-            lambda:
-              - 'infra/lambda/package.json'
-              - 'infra/lambda/package-lock.json'
             workflow:
               - '.github/workflows/dependency-audit.yml'
 
@@ -87,32 +79,3 @@ jobs:
 
       - name: npm audit (high+)
         run: npm audit --audit-level=high
-
-  audit-lambda:
-    name: npm audit (lambda)
-    needs: changes
-    if: >
-      github.event_name == 'workflow_dispatch'
-      || needs.changes.outputs.lambda == 'true'
-      || needs.changes.outputs.workflow == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: infra/lambda
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: infra/lambda/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci --omit=dev
-
-      - name: npm audit (high+)
-        run: npm audit --audit-level=high --omit=dev

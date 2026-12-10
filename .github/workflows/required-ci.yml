@@ -41,17 +41,13 @@ jobs:
               - '.github/workflows/deploy-homepage.yml'
             infra:
               - 'infra/terraform/**'
-              - 'infra/lambda/**'
               - '.github/workflows/terraform-plan.yml'
             deps:
               - 'tests/package.json'
               - 'tests/package-lock.json'
-              - 'infra/lambda/package.json'
-              - 'infra/lambda/package-lock.json'
               - '.github/workflows/dependency-audit.yml'
             codeql:
               - 'homepage/**'
-              - 'infra/lambda/**'
               - '.github/workflows/**'
               - '.github/codeql/**'
 
@@ -66,7 +62,7 @@ jobs:
             echo "- Terraform plan → Format, IaC policy (Checkov), Validate/Plan"
           fi
           if [ "${{ steps.filter.outputs.deps }}" = "true" ]; then
-            echo "- Dependency audit → npm audit (tests / lambda)"
+            echo "- Dependency audit → npm audit (tests)"
           fi
           if [ "${{ steps.filter.outputs.codeql }}" = "true" ]; then
             echo "- CodeQL → Analyze (javascript-typescript / actions)"
