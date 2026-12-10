@@ -6,7 +6,7 @@ Solo + AI cadence for this template. Automation discovers updates; you merge whe
 
 | Source | What | Target |
 |--------|------|--------|
-| [Dependabot](../.github/dependabot.yml) | GitHub Actions (SHA pins), `tests/` npm, `infra/lambda` npm, **Terraform providers** (per root lockfile) | Weekly PRs → `staging` |
+| [Dependabot](../.github/dependabot.yml) | GitHub Actions (SHA pins), `tests/` npm, **Terraform providers** (per root lockfile) | Weekly PRs → `staging` |
 | CI | Tests, Checkov, npm audit (high+), CodeQL, terraform plan, **Action SHA-pin check** | Gates merges |
 | Grafana | Synthetics + error views | Catches runtime/edge regressions |
 
@@ -34,7 +34,7 @@ One red Dependabot PR: fix or split; don’t batch-merge majors with unknowns.
 [ ] AWS Project= tag audit (eu-north-1; us-east-1 for CloudFront/ACM/Billing)
 [ ] GitHub security floor API verify (docs/github-branch-protection.md)
 [ ] pre-commit autoupdate (then commit the config change via a normal PR)
-[ ] npm audit high+ clean where lockfiles exist (tests/, infra/lambda/)
+[ ] npm audit high+ clean where lockfiles exist (tests/)
 [ ] Secrets: rotate only if leak / offboarding / vendor forced expiry (see SECURITY.md)
 ```
 

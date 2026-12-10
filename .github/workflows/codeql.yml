@@ -1,7 +1,7 @@
 name: CodeQL
 
 # In-repo advanced setup (replaces GitHub default code scanning setup).
-# Analyzes the static game and health Lambda (javascript-typescript)
+# Analyzes the static site (javascript-typescript)
 # plus GitHub Actions workflows. See docs/codeql.md.
 on:
   push:
@@ -10,7 +10,6 @@ on:
       - main
     paths:
       - "homepage/**"
-      - "infra/lambda/**"
       - ".github/workflows/**"
       - ".github/codeql/**"
   pull_request:
@@ -19,7 +18,6 @@ on:
       - main
     paths:
       - "homepage/**"
-      - "infra/lambda/**"
       - ".github/workflows/**"
       - ".github/codeql/**"
   schedule:

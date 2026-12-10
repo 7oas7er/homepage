@@ -33,7 +33,7 @@ Hosts discovered from sibling Terraform (do not invent):
 | Path | Role |
 |------|------|
 | `homepage/` | Static listing site |
-| `infra/terraform/aws/` | S3, CloudFront, `/api/health` Lambda, OIDC deploy/plan |
+| `infra/terraform/aws/` | S3, CloudFront, static `/api/health`, OIDC deploy/plan |
 | `infra/terraform/cloudflare/` | **DNS only** for `www.7oas7er.com` / `www-stg.7oas7er.com` |
 | `infra/terraform/grafana/` | Folder, **prod+stg** dashboards, synthetics, CloudWatch scrape, GitHub DS `github-homepage` |
 | `.github/workflows/` | Tests, deploy, terraform plan (never apply) |
@@ -46,7 +46,7 @@ Hosts discovered from sibling Terraform (do not invent):
 
 ## Traffic path
 
-Browser → Cloudflare (custom domain) → inject `X-Origin-Verify` → CloudFront → S3 (and `/api/health` → Lambda). Direct CloudFront URLs return 403.
+Browser → Cloudflare (custom domain) → inject `X-Origin-Verify` → CloudFront → S3 (including static `/api/health`). Direct CloudFront URLs return 403.
 
 ## Operator notes
 

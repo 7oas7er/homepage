@@ -17,11 +17,10 @@ These **must** pass when GitHub schedules them. Do **not** add them as ruleset-r
 | Check name | Workflow | When it runs |
 |------------|----------|--------------|
 | `App tests` | Deploy Homepage | `homepage/**`, `tests/**`, or that workflow |
-| `Format` | Terraform plan | `infra/terraform/**`, `infra/lambda/**`, or that workflow |
+| `Format` | Terraform plan | `infra/terraform/**` or that workflow |
 | `IaC policy (Checkov)` | Terraform plan | same as Format |
 | `npm audit (tests)` | Dependency audit | `tests/package*.json` or that workflow |
-| `npm audit (lambda)` | Dependency audit | `infra/lambda/package*.json` or that workflow |
-| `Analyze (javascript-typescript)` / `Analyze (actions)` | CodeQL | `homepage/**`, `infra/lambda/**`, workflows, or `.github/codeql/**` |
+| `Analyze (javascript-typescript)` / `Analyze (actions)` | CodeQL | `homepage/**`, workflows, or `.github/codeql/**` |
 
 Also expect Validate / Plan jobs from Terraform plan when infra changes.
 

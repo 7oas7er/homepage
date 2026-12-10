@@ -34,20 +34,6 @@ updates:
           - "@playwright/*"
           - "playwright*"
 
-  - package-ecosystem: npm
-    directory: /infra/lambda
-    schedule:
-      interval: weekly
-      day: monday
-    target-branch: staging
-    open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - javascript
-    groups:
-      aws-sdk:
-        patterns:
-          - "@aws-sdk/*"
 
   # One entry per root that has .terraform.lock.hcl (Dependabot requirement).
   - package-ecosystem: terraform
