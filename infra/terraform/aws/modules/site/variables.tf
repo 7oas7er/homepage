@@ -61,6 +61,12 @@ variable "lambda_log_retention_days" {
   }
 }
 
+variable "enable_cloudwatch_alarms" {
+  description = "Create CloudWatch metric alarms (Lambda Errors/Throttles + CloudFront 5xx). Disable for stg to conserve the account free-alarm quota; keep enabled for prod."
+  type        = bool
+  default     = true
+}
+
 variable "high_scores_noncurrent_version_expiration_days" {
   description = "Days to retain noncurrent versions of health objects before lifecycle expiration."
   type        = number

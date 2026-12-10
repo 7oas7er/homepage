@@ -30,4 +30,4 @@ DNS CNAMEs for those hosts live in this app’s Cloudflare root. Zone-wide apex/
 - Scaffold Lambda: `/api/health` (Node 22 via `infra/lambda`).
 - **Origin-verify**: keep AWS `origin_verify_secret` in sync with Cloudflare; rotate via `infra/terraform/docs/origin-verify-secret-rotation.md`.
 - Cloudflare app root is **DNS only** for `www` / `www-stg`. Zone rulesets live in platform `shared-edge`.
-- Access logs: `{env}-homepage-access-logs-bucket` (CloudFront v2 + S3 site). Lambda log group finite retention; CF 5xx alarms in `us-east-1`.
+- Access logs: `{env}-homepage-access-logs-bucket` (CloudFront v2 + S3 site). Lambda log group finite retention; prod CloudWatch metric alarms only (`enable_cloudwatch_alarms`; CF 5xx alarm in `us-east-1`).
