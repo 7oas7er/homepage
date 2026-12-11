@@ -34,6 +34,12 @@ Instructions for Cursor (and similar) agents working in this repo. Platform rule
 - Grafana: `GRAFANA_*` or gitignored `infra/terraform/grafana/terraform.tfvars`.
 - GitHub deploy/plan: Environment secrets and vars; OIDC for AWS — no long-lived access keys in GitHub.
 
+## Cost guardrail
+
+- Source of truth: [`7oas7er/platform` `docs/cost-guardrail.md`](https://github.com/7oas7er/platform/blob/main/docs/cost-guardrail.md) (do not hard-code the target here).
+- Any infra or monitoring change (alarms, CloudWatch/Grafana scrapes or polling, Lambda, Bedrock, always-on resources) must state estimated monthly cost, free-tier impact, and a cheaper alternative considered in the PR description.
+- If a request could push cost past that target, raise the concern and propose a cheaper option **before** implementing — even when the request asks for the expensive path.
+
 ## Definition of done (checklist)
 
 Before considering a task finished:
@@ -43,10 +49,11 @@ Before considering a task finished:
 3. [ ] No secrets or state files staged.
 4. [ ] If `homepage/` or `tests/` changed: note or run relevant tests (`cd tests && npm test` when practical).
 5. [ ] If Terraform changed: roots identified; remind Frank to `terraform plan` / `apply` locally; CI plan + Checkov will run on the PR when paths match. New Checkov skips need a one-line justification (`docs/iac-policy.md`). Security header / CSP changes need stg apply first (`docs/security-headers.md`).
-6. [ ] If `tests/` or `infra/lambda/` lockfiles changed: `npm audit --audit-level=high` must stay clean (CI workflow `dependency-audit.yml`).
-7. [ ] If `homepage/` or `infra/lambda/` JS changed: expect CodeQL on the PR (`docs/codeql.md`); fix real findings, don’t blanket-suppress.
+6. [ ] If `tests/` lockfiles changed: `npm audit --audit-level=high` must stay clean (CI workflow `dependency-audit.yml`).
+7. [ ] If `homepage/` JS changed: expect CodeQL on the PR (`docs/codeql.md`); fix real findings, don’t blanket-suppress.
 8. [ ] If asked for a PR: target **`staging`** unless Frank asked for a promote-to-`main` PR.
 9. [ ] Docs updated when behavior or operator steps change (README, runbooks under `infra/terraform/docs/`, or this file). Optional: `pre-commit install` locally (`.pre-commit-config.yaml`).
+10. [ ] Infra/monitoring changes: PR states estimated monthly cost, free-tier impact, and cheaper alternative considered; if the change could exceed the [cost guardrail](https://github.com/7oas7er/platform/blob/main/docs/cost-guardrail.md), concern + cheaper option were raised before implementation.
 
 ## Explicit non-goals (unless Frank overrides in writing)
 

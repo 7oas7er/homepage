@@ -27,7 +27,7 @@ DNS CNAMEs for those hosts live in this app’s Cloudflare root. Zone-wide apex/
 ## App-specific
 
 - OIDC provider managed in **stg** only; prod looks it up. After repo create, set immutable OIDC subjects to `repo:7oas7er@2952810/homepage@<repo_id>:environment:…`.
-- Scaffold Lambda: `/api/health` (Node 22 via `infra/lambda`).
+- Static `/api/health` object under `homepage/api/health` (ADR 0009) — no app Lambda.
 - **Origin-verify**: keep AWS `origin_verify_secret` in sync with Cloudflare; rotate via `infra/terraform/docs/origin-verify-secret-rotation.md`.
 - Cloudflare app root is **DNS only** for `www` / `www-stg`. Zone rulesets live in platform `shared-edge`.
-- Access logs: `{env}-homepage-access-logs-bucket` (CloudFront v2 + S3 site). Lambda log group finite retention; CF 5xx alarms in `us-east-1`.
+- Access logs: `{env}-homepage-access-logs-bucket` (CloudFront v2 + S3 site). Prod CloudWatch metric alarm only (`enable_cloudwatch_alarms`; CF 5xx in `us-east-1`).

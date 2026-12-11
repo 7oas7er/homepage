@@ -44,9 +44,10 @@ variable "grafana_aws_external_id" {
 variable "enable_cloudwatch_scrape" {
   description = <<-EOT
     Create Grafana Cloud Provider AWS account + CloudWatch scrape job.
-    Defaults to true once org RCP allows Grafana account 008923505280
-    to sts:AssumeRole (see README). Set false to tear down the scrape
-    job without removing the IAM role.
+    Defaults to true (unchanged) so apply stays non-destructive. Dashboards
+    query shared platform DS uid cloudwatch-platform for CloudFront panels;
+    after those dashboards are applied, set false in gitignored tfvars to
+    tear down the scrape job without removing the IAM role (see README).
   EOT
   type        = bool
   default     = true

@@ -4,7 +4,6 @@ name: homepage-codeql
 
 paths:
   - homepage
-  - infra/lambda
   - .github/workflows
 
 paths-ignore:
@@ -12,4 +11,3 @@ paths-ignore:
   - "**/package-lock.json"
   - "infra/terraform/**"
   - "tests/node_modules/**"
-  - "infra/lambda/node_modules/**"

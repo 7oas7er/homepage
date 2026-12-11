@@ -5,13 +5,6 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
-resource "aws_cloudfront_origin_access_control" "high_scores" {
-  name                              = local.high_scores_oac_name
-  origin_access_control_origin_type = "lambda"
-  signing_behavior                  = "always"
-  signing_protocol                  = "sigv4"
-}
-
 resource "aws_cloudfront_function" "origin_verify" {
   name    = local.origin_verify_function_name
   runtime = "cloudfront-js-2.0"
@@ -23,15 +16,6 @@ resource "aws_cloudfront_function" "origin_verify" {
       var.origin_verify_secret_previous,
     ])
   })
-}
-
-# Strip AWS fingerprinting headers on /api/health (Strix M2). Policy remove_headers
-# cannot delete X-Amzn-RequestId / X-Amzn-ErrorType; this viewer-response can.
-resource "aws_cloudfront_function" "strip_aws_headers" {
-  name    = local.strip_aws_headers_function_name
-  runtime = "cloudfront-js-2.0"
-  publish = true
-  code    = file("${path.module}/strip_aws_headers.js.tftpl")
 }
 
 # Custom policy: managed SecurityHeadersPolicy equivalents + CSP + Permissions-Policy.
@@ -121,19 +105,6 @@ resource "aws_cloudfront_distribution" "site" {
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
-  origin {
-    domain_name              = local.lambda_function_url_hostname
-    origin_id                = local.high_scores_origin_id
-    origin_access_control_id = aws_cloudfront_origin_access_control.high_scores.id
-
-    custom_origin_config {
-      http_port              = 80
-      https_port             = 443
-      origin_protocol_policy = "https-only"
-      origin_ssl_protocols   = ["TLSv1.2"]
-    }
-  }
-
   default_cache_behavior {
     target_origin_id           = local.site_origin_id
     viewer_protocol_policy     = "redirect-to-https"
@@ -149,11 +120,12 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
+  # Static /api/health (S3 object homepage/api/health) — short TTL via object Cache-Control.
   ordered_cache_behavior {
     path_pattern               = "/api/health"
-    target_origin_id           = local.high_scores_origin_id
+    target_origin_id           = local.site_origin_id
     viewer_protocol_policy     = "redirect-to-https"
-    allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "PATCH", "POST", "DELETE"]
+    allowed_methods            = ["GET", "HEAD", "OPTIONS"]
     cached_methods             = ["GET", "HEAD"]
     compress                   = true
     cache_policy_id            = local.cache_policy_caching_disabled
@@ -163,11 +135,6 @@ resource "aws_cloudfront_distribution" "site" {
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.origin_verify.arn
-    }
-
-    function_association {
-      event_type   = "viewer-response"
-      function_arn = aws_cloudfront_function.strip_aws_headers.arn
     }
   }
 

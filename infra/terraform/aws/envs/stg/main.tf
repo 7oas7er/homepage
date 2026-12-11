@@ -8,4 +8,6 @@ module "site" {
   github_actions_subject        = var.github_actions_subject
   origin_verify_secret          = var.origin_verify_secret
   origin_verify_secret_previous = var.origin_verify_secret_previous
+  # Skip stg CloudFront 5xx alarm to stay within the account free-alarm quota; prod keeps it.
+  enable_cloudwatch_alarms = false
 }

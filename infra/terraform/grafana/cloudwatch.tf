@@ -26,33 +26,6 @@ resource "grafana_cloud_provider_aws_cloudwatch_scrape_job" "homepage" {
   export_tags             = true
 
   service {
-    name                    = "AWS/Lambda"
-    scrape_interval_seconds = 900
-
-    metric {
-      name       = "Invocations"
-      statistics = ["Sum"]
-    }
-
-    metric {
-      name       = "Errors"
-      statistics = ["Sum"]
-    }
-
-    metric {
-      name       = "Throttles"
-      statistics = ["Sum"]
-    }
-
-    metric {
-      name       = "Duration"
-      statistics = ["Average"]
-    }
-
-    tags_to_add_to_metrics = ["Name"]
-  }
-
-  service {
     name                    = "AWS/CloudFront"
     scrape_interval_seconds = 900
 

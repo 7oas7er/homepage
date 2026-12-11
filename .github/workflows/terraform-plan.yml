@@ -1,6 +1,6 @@
 name: Terraform plan
 
-# Separate from game deploy. Only runs when infra/terraform, infra/lambda, or this workflow change.
+# Separate from site deploy. Only runs when infra/terraform or this workflow change.
 # Validate/plan are further scoped per Terraform root via paths-filter.
 on:
   push:
@@ -9,7 +9,6 @@ on:
       - main
     paths:
       - "infra/terraform/**"
-      - "infra/lambda/**"
       - ".github/workflows/terraform-plan.yml"
   pull_request:
     branches:
@@ -17,7 +16,6 @@ on:
       - main
     paths:
       - "infra/terraform/**"
-      - "infra/lambda/**"
       - ".github/workflows/terraform-plan.yml"
   workflow_dispatch:
 
@@ -61,18 +59,15 @@ jobs:
             aws_stg:
               - 'infra/terraform/aws/envs/stg/**'
               - 'infra/terraform/aws/modules/**'
-              - 'infra/lambda/**'
             aws_prod:
               - 'infra/terraform/aws/envs/prod/**'
               - 'infra/terraform/aws/modules/**'
-              - 'infra/lambda/**'
             cloudflare:
               - 'infra/terraform/cloudflare/**'
             grafana:
               - 'infra/terraform/grafana/**'
             any:
               - 'infra/terraform/**'
-              - 'infra/lambda/**'
               - '.github/workflows/terraform-plan.yml'
 
       - name: Build job matrices
@@ -195,18 +190,6 @@ jobs:
           terraform_version: "1.16.5"
           terraform_wrapper: false
 
-      - name: Setup Node.js (Lambda package check)
-        if: matrix.root == 'aws/stg' || matrix.root == 'aws/prod'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: infra/lambda/package-lock.json
-
-      - name: Install Lambda dependencies
-        if: matrix.root == 'aws/stg' || matrix.root == 'aws/prod'
-        working-directory: infra/lambda
-        run: npm ci --omit=dev
 
       - name: terraform init (-backend=false)
         working-directory: ${{ matrix.path }}
@@ -250,19 +233,6 @@ jobs:
           role-to-assume: ${{ vars.AWS_TERRAFORM_PLAN_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
           role-session-name: terraform-plan-${{ matrix.root }}-${{ github.run_id }}
-
-      - name: Setup Node.js
-        if: matrix.root == 'stg' || matrix.root == 'prod'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: infra/lambda/package-lock.json
-
-      - name: Install Lambda dependencies
-        if: matrix.root == 'stg' || matrix.root == 'prod'
-        working-directory: infra/lambda
-        run: npm ci --omit=dev
 
       - name: terraform init
         working-directory: ${{ matrix.path }}
