@@ -27,7 +27,7 @@ State is stored in S3 (not git):
 - Locking: S3 native lock files (`use_lockfile = true`); requires Terraform **>= 1.10**
 - After changing backend lock settings, run `terraform init -reconfigure` in that root
 
-After cloning the repo on a new machine, run `terraform init` in each root (with AWS profile `7oas7er`). No local state copy is required.
+After cloning the repo on a new machine, run `terraform init` in each root (with AWS profile `7oas7er-terraform`). No local state copy is required.
 
 Local `*.tfstate` / `*.tfstate.*` files remain gitignored. Old local backups under each env can be deleted once you are satisfied the remote state is correct.
 
@@ -41,17 +41,13 @@ Examples for `stg`:
 
 - `stg-homepage-site-bucket`
 - `stg-homepage-access-logs-bucket`
-- `stg-homepage-health-bucket`
-- `stg-homepage-health-function`
-- `stg-homepage-health-errors-alarm` / `…-throttles-alarm` / `…-site-5xx-alarm`
-- `stg-homepage-health-role`
 - `stg-homepage-github-deploy-role`
 - `stg-homepage-site-oac`
 - `stg-homepage-site-distribution` (CloudFront comment / `Name` tag)
 
 Shared bootstrap resources use `shared` as the environment segment.
 
-Renaming named resources (buckets, roles, functions, OACs) forces Terraform to replace them. Copy site and high-score objects to the new buckets before destroying the old ones, and update GitHub Actions `AWS_*` variables after the prod deploy role / bucket names change. The health bucket has `prevent_destroy` and versioning (noncurrent versions expire after 90 days); remove the lifecycle guard temporarily if you intentionally replace it. The site bucket is not versioned — `homepage/` in git is the source of truth.
+Renaming named resources (buckets, roles, OACs) forces Terraform to replace them. Update GitHub Actions `AWS_*` variables after the prod deploy role / bucket names change. The site bucket is not versioned — `homepage/` in git is the source of truth.
 
 ## Apply order
 
@@ -71,13 +67,11 @@ Each env module creates a private `{env}-homepage-access-logs-bucket` (SSE-S3, B
 - **CloudFront** standard logging **v2** (CloudWatch Logs delivery → S3 prefix `cloudfront/`; delivery APIs in `us-east-1`, bucket in `eu-north-1`). Uses JSON output (not Parquet) to avoid conversion charges.
 - **S3 site bucket** server access logs → prefix `s3-site/`.
 
-## Lambda logs and CloudWatch alarms
+## Static `/api/health` and CloudWatch alarms
 
-- High-scores Lambda log group `/aws/lambda/{env}-homepage-health-function` is managed in Terraform with **14-day** retention (override via `lambda_log_retention_days`).
-- Metric alarms (no SNS yet — visible in the CloudWatch console; Grafana remains the primary external monitor):
-  - Lambda **Errors** and **Throttles** (eu-north-1)
-  - CloudFront **5xxErrorRate** > 5% (us-east-1, Global dimension)
-- Existing log groups are adopted via `import` blocks in `envs/stg/imports.tf` and `envs/prod/imports.tf`. After the first successful apply you can delete those blocks if you prefer; leaving them is harmless once the resource is in state.
+- `/api/health` is a static JSON object at `homepage/api/health` (deployed to the site bucket; ADR 0009). Grafana synthetics keep probing that URL.
+- Metric alarm (module `enable_cloudwatch_alarms`, default `true`; **prod only** — stg sets `false`):
+  - CloudFront **5xxErrorRate** > 5% (us-east-1, Global dimension): `prod-homepage-site-5xx-alarm`
 
 ## Cloudflare origin verify
 
@@ -89,17 +83,6 @@ CloudFront rejects requests that lack a matching `X-Origin-Verify` header. Trans
 - **Rotation**: follow [origin-verify secret rotation](../docs/origin-verify-secret-rotation.md).
 - This repo’s Cloudflare root is **DNS only** (`infra/terraform/cloudflare`). Cache, rate-limit, and www/apex redirects live in platform `shared-edge`.
 
-## High-scores Lambda package
-
-Node.js 22 does not ship the AWS SDK. Before `terraform plan` / `apply` in `envs/stg` or `envs/prod`:
-
-```bash
-cd infra/lambda
-npm ci --omit=dev
-```
-
-Terraform zips `health.js` + `node_modules` (see `modules/site/lambda.tf`). A `check` block fails the plan if `@aws-sdk/client-s3` is missing. Details: [`infra/lambda/README.md`](../../lambda/README.md).
-
 ## CI plan
 
 GitHub Actions runs `terraform fmt` / `validate` / `plan` on infra changes (see [terraform-plan-ci.md](../docs/terraform-plan-ci.md)). Apply remains local. After creating the plan role, store `github_terraform_plan_role_arn` and related secrets on GitHub Environment **terraform**.
@@ -107,9 +90,7 @@ GitHub Actions runs `terraform fmt` / `validate` / `plan` on infra changes (see 
 ## Local commands
 
 ```bash
-export AWS_PROFILE=7oas7er
-# From repo root — once / after lambda lockfile changes:
-#   cd infra/lambda && npm ci --omit=dev
+export AWS_PROFILE=7oas7er-terraform
 cd bootstrap   # first time / changes to state backend resources
 # or: cd envs/stg   # or envs/prod
 cp terraform.tfvars.example terraform.tfvars   # first time, if needed

@@ -50,36 +50,6 @@ data "aws_iam_policy_document" "github_deploy" {
   }
 }
 
-data "aws_iam_policy_document" "high_scores_assume_role" {
-  statement {
-    actions = ["sts:AssumeRole"]
-
-    principals {
-      type        = "Service"
-      identifiers = ["lambda.amazonaws.com"]
-    }
-  }
-}
-
-data "aws_iam_policy_document" "high_scores" {
-  statement {
-    sid = "ReadWriteHighScoresObject"
-    actions = [
-      "s3:GetObject",
-      "s3:PutObject",
-    ]
-    resources = ["${aws_s3_bucket.high_scores.arn}/${local.high_scores_object_key}"]
-  }
-
-  statement {
-    sid = "BurnSingleUseScoreTickets"
-    actions = [
-      "s3:PutObject",
-    ]
-    resources = ["${aws_s3_bucket.high_scores.arn}/${local.score_tickets_prefix}*"]
-  }
-}
-
 data "aws_iam_policy_document" "site_bucket" {
   statement {
     sid     = "DenyInsecureTransport"
@@ -116,29 +86,6 @@ data "aws_iam_policy_document" "site_bucket" {
       test     = "StringEquals"
       variable = "AWS:SourceArn"
       values   = [aws_cloudfront_distribution.site.arn]
-    }
-  }
-}
-
-data "aws_iam_policy_document" "high_scores_bucket" {
-  statement {
-    sid     = "DenyInsecureTransport"
-    effect  = "Deny"
-    actions = ["s3:*"]
-    resources = [
-      aws_s3_bucket.high_scores.arn,
-      "${aws_s3_bucket.high_scores.arn}/*",
-    ]
-
-    principals {
-      type        = "AWS"
-      identifiers = ["*"]
-    }
-
-    condition {
-      test     = "Bool"
-      variable = "aws:SecureTransport"
-      values   = ["false"]
     }
   }
 }

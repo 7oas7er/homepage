@@ -23,7 +23,6 @@ Frontend lives under [`homepage/`](homepage/). Project rows are data-driven from
 | [`infra/terraform/aws/`](infra/terraform/aws/) | Site module + `envs/stg` / `envs/prod` + bootstrap |
 | [`infra/terraform/cloudflare/`](infra/terraform/cloudflare/) | **DNS only** for Homepage hosts (zone rulesets → platform `shared-edge`) |
 | [`infra/terraform/grafana/`](infra/terraform/grafana/) | App synthetics, CloudWatch, **prod+stg** dashboards, GitHub DS (Infinity + plugin → platform `shared-obs`; layout [`docs/grafana-dashboard-template.md`](docs/grafana-dashboard-template.md)) |
-| [`infra/lambda/`](infra/lambda/) | Scaffold `/api/health` Lambda (zipped by AWS Terraform) |
 | [`.cursor/rules/`](.cursor/rules/) | Platform (`app-*`) + product (`homepage-*`) Cursor rules — see [`.cursor/rules/README.md`](.cursor/rules/README.md) |
 | [`.cursor/skills/`](.cursor/skills/) | Project skills (`new-app-from-template`, `gap-against-app-template`) |
 | [`AGENTS.md`](AGENTS.md) | Definition of done for AI-assisted changes |
@@ -51,11 +50,11 @@ Apex `7oas7er.com` redirects to `www` (platform `shared-edge`). Operator checkli
 |----------|----------------|
 | [`.github/workflows/deploy-homepage.yml`](.github/workflows/deploy-homepage.yml) | Unit + Playwright; on push to `staging`/`main`, syncs `homepage/` to S3, invalidates CloudFront, purges Cloudflare (when site paths change) |
 | [`.github/workflows/terraform-plan.yml`](.github/workflows/terraform-plan.yml) | `fmt` / **Checkov** / `validate` / **plan** for changed Terraform roots (OIDC read-only plan role). **Never applies.** |
-| [`.github/workflows/dependency-audit.yml`](.github/workflows/dependency-audit.yml) | `npm audit --audit-level=high` for `tests/` and `infra/lambda/` when those lockfiles change |
+| [`.github/workflows/dependency-audit.yml`](.github/workflows/dependency-audit.yml) | `npm audit --audit-level=high` for `tests/` when those lockfiles change |
 | [`.github/workflows/required-ci.yml`](.github/workflows/required-ci.yml) | Always-on PR check (`Required CI`) for branch rulesets (tests when site paths change; pin script) |
-| [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) | CodeQL SAST for `homepage/`, `infra/lambda/`, and Actions workflows |
+| [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) | CodeQL SAST for `homepage/` and Actions workflows |
 
-Deploy auth is GitHub OIDC → env-specific IAM roles (no long-lived AWS keys in GitHub). Dependabot opens weekly PRs to `staging` for Actions, Playwright, the Lambda AWS SDK, and **Terraform providers** (per root). Ongoing cadence: [`docs/maintenance.md`](docs/maintenance.md). Branch rules: [`docs/github-branch-protection.md`](docs/github-branch-protection.md). Action SHA pins: [`docs/github-actions-pinning.md`](docs/github-actions-pinning.md). Checkov: [`docs/iac-policy.md`](docs/iac-policy.md). CodeQL: [`docs/codeql.md`](docs/codeql.md). Security headers: [`docs/security-headers.md`](docs/security-headers.md).
+Deploy auth is GitHub OIDC → env-specific IAM roles (no long-lived AWS keys in GitHub). Dependabot opens weekly PRs to `staging` for Actions, Playwright, and **Terraform providers** (per root). Ongoing cadence: [`docs/maintenance.md`](docs/maintenance.md). Branch rules: [`docs/github-branch-protection.md`](docs/github-branch-protection.md). Action SHA pins: [`docs/github-actions-pinning.md`](docs/github-actions-pinning.md). Checkov: [`docs/iac-policy.md`](docs/iac-policy.md). CodeQL: [`docs/codeql.md`](docs/codeql.md). Security headers: [`docs/security-headers.md`](docs/security-headers.md). Static `/api/health`: [ADR 0009](docs/adr/0009-static-api-health.md).
 
 ## Terraform (local apply)
 
@@ -86,7 +85,7 @@ Never commit `.tfstate`, `terraform.tfvars`, API tokens, or AWS keys. Setup note
 
 ## Observability
 
-**Grafana Cloud Free** only: synthetics (site + `/api/health`), CloudWatch scrape (`AWS/Lambda`, `AWS/CloudFront` incl. OriginLatency), Cloudflare edge analytics (via GraphQL into Grafana), GitHub Actions panels. Dual env dashboards: `Homepage — Production` / `Homepage — Staging`. Do not add a second monitoring SaaS. Shared Infinity + GitHub plugin: platform `shared-obs`. Cloudflare remains DNS/edge (plus analytics pulled into Grafana)—not an APM product. Layout: [`docs/grafana-dashboard-template.md`](docs/grafana-dashboard-template.md).
+**Grafana Cloud Free** only: synthetics (site + `/api/health`), CloudWatch panels via shared DS `cloudwatch-platform` (optional per-app scrape until paused), Cloudflare edge analytics (via GraphQL into Grafana), GitHub Actions panels. Dual env dashboards: `Homepage — Production` / `Homepage — Staging`. Do not add a second monitoring SaaS. Shared Infinity + CloudWatch DS + GitHub plugin: platform `shared-obs`. Cloudflare remains DNS/edge (plus analytics pulled into Grafana)—not an APM product. Layout: [`docs/grafana-dashboard-template.md`](docs/grafana-dashboard-template.md).
 
 ## Security principles
 

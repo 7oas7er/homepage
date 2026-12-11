@@ -2,9 +2,9 @@
 
 Workflow: [`.github/workflows/terraform-plan.yml`](../../../.github/workflows/terraform-plan.yml).
 
-Runs only when `infra/terraform/**`, `infra/lambda/**`, or this workflow file change (GitHub `paths:` filter). Separate from game deploy.
+Runs only when `infra/terraform/**` or this workflow file change (GitHub `paths:` filter). Separate from site deploy.
 
-Within a run, **validate/plan are scoped per root** (`dorny/paths-filter`): e.g. a Cloudflare-only PR does not plan Grafana; `infra/lambda` changes only exercise AWS stg/prod. `workflow_dispatch` and edits to the workflow file still exercise every root.
+Within a run, **validate/plan are scoped per root** (`dorny/paths-filter`): e.g. a Cloudflare-only PR does not plan Grafana. `workflow_dispatch` and edits to the workflow file still exercise every root.
 
 | Job | What |
 |-----|------|
@@ -24,7 +24,6 @@ Apply stays local (or a future apply workflow). Plan exit code **2** (changes) i
 
 ```bash
 export AWS_PROFILE=7oas7er
-cd infra/lambda && npm ci --omit=dev
 cd ../terraform/aws/envs/stg
 terraform init -reconfigure   # backends no longer pin profile=
 terraform apply               # creates shared-homepage-terraform-plan-role

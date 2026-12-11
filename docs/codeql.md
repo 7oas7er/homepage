@@ -9,7 +9,7 @@ This is **advanced setup** checked into the repo. GitHub **default** code scanni
 
 | Language pack | Paths |
 |---------------|--------|
-| `javascript-typescript` | `homepage/**`, `infra/lambda/**` |
+| `javascript-typescript` | `homepage/**` |
 | `actions` | `.github/workflows/**` |
 
 Runs on PRs/pushes to `staging`/`main` when those paths change, plus a weekly schedule and `workflow_dispatch`. Query suite: **security-extended**.
@@ -22,7 +22,6 @@ Terraform is covered by Checkov (`docs/iac-policy.md`), not CodeQL.
 |------|--------|
 | XSS / unsafe `innerHTML` / `document.write` in `homepage/js` | **Fix** (prefer `textContent` / DOM APIs) |
 | Prototype pollution / tainted `eval` | **Fix** |
-| Lambda path traversal / SSRF-style sinks if introduced | **Fix** |
 | Alerts only in vendored `node_modules` | Should not appear (`paths-ignore`); if they do, tighten config |
 | Low-confidence style findings that do not match our static CSP model | Open a PR note and add a [CodeQL alert dismissal](https://docs.github.com/en/code-security/code-scanning/managing-code-scanning-alerts/triaging-code-scanning-alerts-in-pull-requests) with reason, or a narrow `# codeql[rule-id]` suppress only with justification |
 

@@ -23,11 +23,6 @@ output "access_logs_bucket_name" {
   value       = module.site.access_logs_bucket_name
 }
 
-output "high_score_bucket_name" {
-  description = "Private bucket that stores the staging scaffold data bucket (health stub; Option A will add DynamoDB/media)."
-  value       = module.site.high_score_bucket_name
-}
-
 output "distribution_id" {
   description = "Store this in the GitHub Environment variable AWS_DISTRIBUTION_ID on environment staging."
   value       = module.site.distribution_id
@@ -36,16 +31,6 @@ output "distribution_id" {
 output "distribution_domain_name" {
   description = "CloudFront domain name for the Cloudflare staging CNAME."
   value       = module.site.distribution_domain_name
-}
-
-output "high_score_function_name" {
-  description = "Lambda function that serves /api/health in staging."
-  value       = module.site.high_score_function_name
-}
-
-output "high_score_function_url" {
-  description = "Function URL origin behind staging CloudFront."
-  value       = module.site.high_score_function_url
 }
 
 output "github_oidc_provider_arn" {
