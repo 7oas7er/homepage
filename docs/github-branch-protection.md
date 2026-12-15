@@ -140,3 +140,57 @@ gh api "repos/$REPO/rulesets" --jq '.[] | {id,name,enforcement}'
 ```
 
 If secret scanning / Dependabot alerts still show disabled after PUT/PATCH, stop and fix permissions (repo admin) — do not document them as enabled.
+
+## Deployment branch policies
+
+GitHub Environments are **Settings-only** (not Terraform). Match Block Drop:
+
+| Environment | Allowed branches |
+|-------------|------------------|
+| `staging` | `staging` only (`custom_branch_policies=true`, `protected_branches=false`) |
+| `production` | `main` only (same flags) |
+| `terraform` | unrestricted (`deployment_branch_policy: null`) — plan-only CI |
+
+Deploy workflows already map `staging` → env `staging` and `main` → env `production`; do not lock `terraform`.
+
+### Apply / verify (repo admin)
+
+```bash
+REPO=OWNER/REPO   # e.g. 7oas7er/homepage
+
+# staging: custom policies + allow branch "staging"
+gh api -X PUT "repos/$REPO/environments/staging" --input - <<'EOF'
+{
+  "deployment_branch_policy": {
+    "protected_branches": false,
+    "custom_branch_policies": true
+  }
+}
+EOF
+gh api -X POST "repos/$REPO/environments/staging/deployment-branch-policies" \
+  -f name=staging -f type=branch
+
+# production: custom policies + allow branch "main"
+gh api -X PUT "repos/$REPO/environments/production" --input - <<'EOF'
+{
+  "deployment_branch_policy": {
+    "protected_branches": false,
+    "custom_branch_policies": true
+  }
+}
+EOF
+gh api -X POST "repos/$REPO/environments/production/deployment-branch-policies" \
+  -f name=main -f type=branch
+
+# terraform: leave unrestricted (do not set deployment_branch_policy)
+
+# Verify
+gh api "repos/$REPO/environments/staging" --jq '{name, deployment_branch_policy, protection_rules}'
+gh api "repos/$REPO/environments/staging/deployment-branch-policies"
+gh api "repos/$REPO/environments/production" --jq '{name, deployment_branch_policy, protection_rules}'
+gh api "repos/$REPO/environments/production/deployment-branch-policies"
+gh api "repos/$REPO/environments/terraform" --jq '{name, deployment_branch_policy}'
+# expect: staging→staging, production→main, terraform→null
+```
+
+Requires a token with admin access to Environments. A cloud-agent / limited integration token typically gets **403** on the PUT/POST — run the block locally with an admin-scoped `gh`.

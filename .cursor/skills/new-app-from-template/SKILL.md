@@ -98,7 +98,7 @@ Follow [`docs/grafana-dashboard-template.md`](../../../docs/grafana-dashboard-te
 | `production` | prod deploy role, prod bucket/distribution/host/zone |
 | `terraform` | plan role + plan-time vars/secrets |
 
-OIDC trust subjects must match `environment:…`. Distinct resources per env — see `docs/adr/0006-github-env-separation.md`.
+OIDC trust subjects must match `environment:…`. Distinct resources per env — see `docs/adr/0006-github-env-separation.md`. Lock deployment branches (Settings-only): `staging` env → branch `staging`; `production` → `main`; `terraform` unrestricted — [`docs/github-branch-protection.md`](../../../docs/github-branch-protection.md#deployment-branch-policies).
 
 ### 7a. GitHub Actions SHA pins (mandatory)
 
