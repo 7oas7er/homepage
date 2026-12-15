@@ -2,7 +2,7 @@
 
 ## Reporting
 
-This is the Homepage app repo. If you find a vulnerability in the public site, edge config, or Lambda:
+This is the Homepage app repo. If you find a vulnerability in the public site, static assets, or edge config:
 
 1. Contact Frank (repo owner) directly — do not open a public issue with exploit detail.
 2. Include host/env (`stg` vs `prod`), rough impact, and steps to reproduce if safe.
