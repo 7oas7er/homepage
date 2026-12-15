@@ -36,6 +36,7 @@ Frontend lives under [`homepage/`](homepage/). Project rows are data-driven from
 - Feature work → PR into **`staging`** → deploys **AWS stg** only.
 - Promote to production by merging **`staging` → `main`** → deploys **AWS prod**.
 - GitHub Environments `staging` / `production` / `terraform` hold distinct roles and resources. Do not point both deploy envs at the same resources.
+- Deployment branch policies (Settings-only, same as Block Drop): **`staging`** env → branch `staging` only; **`production`** env → branch `main` only; **`terraform`** stays unrestricted. Apply/verify: [`docs/github-branch-protection.md`](docs/github-branch-protection.md#deployment-branch-policies).
 
 | Env | Host |
 |-----|------|
