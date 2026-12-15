@@ -1,6 +1,8 @@
 # Supply-chain updates. PRs target staging so they go through the same
 # test / terraform-plan / audit gates as other work.
 # Cadence: docs/maintenance.md
+# Labels omitted: repo only has default GitHub labels; Dependabot would skip
+# missing custom labels (dependencies / terraform / javascript / github-actions).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,9 +12,6 @@ updates:
       day: monday
     target-branch: staging
     open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - github-actions
     groups:
       github-actions:
         patterns:
@@ -25,9 +24,6 @@ updates:
       day: monday
     target-branch: staging
     open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - javascript
     groups:
       playwright:
         patterns:
@@ -43,9 +39,6 @@ updates:
       day: monday
     target-branch: staging
     open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - terraform
 
   - package-ecosystem: terraform
     directory: /infra/terraform/aws/envs/stg
@@ -54,9 +47,6 @@ updates:
       day: monday
     target-branch: staging
     open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - terraform
 
   - package-ecosystem: terraform
     directory: /infra/terraform/aws/envs/prod
@@ -65,9 +55,6 @@ updates:
       day: monday
     target-branch: staging
     open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - terraform
 
   - package-ecosystem: terraform
     directory: /infra/terraform/cloudflare
@@ -76,9 +63,6 @@ updates:
       day: monday
     target-branch: staging
     open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - terraform
 
   - package-ecosystem: terraform
     directory: /infra/terraform/grafana
@@ -87,6 +71,3 @@ updates:
       day: monday
     target-branch: staging
     open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - terraform
