@@ -16,7 +16,7 @@ Full platform write-up: [platform docs/architecture.md](https://github.com/7oas7
 
 ## Product
 
-Public project directory for Frank Schlesinger: 1990s personal-homepage look (HTML 3.2 / no external CSS). Sibling apps are listed as stacked headline + multi-sentence description + production / staging / repository links (no projects table). Entries live in `homepage/projects.json` so new projects are a data edit.
+Public project directory for Frank Schlesinger: 1990s personal-homepage look (HTML 3.2 / no external CSS). Sibling apps are listed as stacked headline + multi-sentence description + production / production (monitoring) / staging / staging (monitoring) / repository links (no projects table). Entries live in `homepage/projects.json` so new projects are a data edit.
 
 Hosts discovered from sibling Terraform (do not invent):
 
