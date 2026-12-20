@@ -31,6 +31,14 @@
     );
   }
 
+  function envLink(appHref, appLabel, monitoringHref) {
+    var html = externalLink(String(appHref), appLabel);
+    if (monitoringHref) {
+      html += " (" + externalLink(String(monitoringHref), "monitoring") + ")";
+    }
+    return html;
+  }
+
   window.Homepage.bumpVisitorCounter = function bumpVisitorCounter(storage) {
     var store = storage || window.localStorage;
     var next = 1;
@@ -56,20 +64,12 @@
         var desc = escapeHtml(p.description || "");
         var links = [];
         if (p.production) {
-          links.push(externalLink(String(p.production), "production"));
-        }
-        if (p.productionMonitoring) {
           links.push(
-            externalLink(String(p.productionMonitoring), "production (monitoring)")
+            envLink(p.production, "production", p.productionMonitoring)
           );
         }
         if (p.staging) {
-          links.push(externalLink(String(p.staging), "staging"));
-        }
-        if (p.stagingMonitoring) {
-          links.push(
-            externalLink(String(p.stagingMonitoring), "staging (monitoring)")
-          );
+          links.push(envLink(p.staging, "staging", p.stagingMonitoring));
         }
         if (p.repository) {
           links.push(externalLink(String(p.repository), "repository"));
