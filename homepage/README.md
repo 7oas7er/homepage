@@ -30,7 +30,7 @@ Append an object to `projects.json`:
 }
 ```
 
-Use real hosts from sibling app Terraform / DNS and real Grafana dashboard UIDs from that app’s grafana root — do not invent URLs. Links render as `production | production (monitoring) | staging | staging (monitoring) | repository` when those fields are present.
+Use real hosts from sibling app Terraform / DNS and real Grafana dashboard UIDs from that app’s grafana root — do not invent URLs. Links render as `production (monitoring) | staging (monitoring) | repository` when those fields are present. `production` / `staging` open the app; the parenthetical `monitoring` link opens that env’s Grafana dashboard. If an app URL has no monitoring URL, only the app link is shown.
 
 ## Local preview
 

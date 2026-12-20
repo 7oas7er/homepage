@@ -149,13 +149,14 @@ test("Homepage.renderProjects emits headline, description, and links", () => {
   assert.match(html, /target="_blank"/);
   assert.match(html, /rel="noopener noreferrer"/);
   assert.match(html, />production</);
-  assert.match(html, />production \(monitoring\)</);
+  assert.match(html, />monitoring</);
   assert.match(html, />staging</);
-  assert.match(html, />staging \(monitoring\)</);
   assert.match(html, />repository</);
+  assert.doesNotMatch(html, />production \(monitoring\)</);
+  assert.doesNotMatch(html, />staging \(monitoring\)</);
   assert.match(
     html,
-    />production<\/a> &nbsp;\|&nbsp; <a href="https:\/\/joyfulraspberry90\.grafana\.net\/d\/demo-prod"[^>]*>production \(monitoring\)<\/a> &nbsp;\|&nbsp; <a href="https:\/\/stg\.example\.com"[^>]*>staging<\/a> &nbsp;\|&nbsp; <a href="https:\/\/joyfulraspberry90\.grafana\.net\/d\/demo-stg"[^>]*>staging \(monitoring\)<\/a> &nbsp;\|&nbsp; <a href="https:\/\/github\.com\/example\/demo"/
+    />production<\/a> \(<a href="https:\/\/joyfulraspberry90\.grafana\.net\/d\/demo-prod"[^>]*>monitoring<\/a>\) &nbsp;\|&nbsp; <a href="https:\/\/stg\.example\.com"[^>]*>staging<\/a> \(<a href="https:\/\/joyfulraspberry90\.grafana\.net\/d\/demo-stg"[^>]*>monitoring<\/a>\) &nbsp;\|&nbsp; <a href="https:\/\/github\.com\/example\/demo"/
   );
   assert.match(html, /<font face="Verdana/);
   assert.doesNotMatch(html, /<tr[\s>]/);
@@ -176,8 +177,26 @@ test("Homepage.renderProjects omits missing production and staging links", () =>
   assert.match(html, /href="https:\/\/github\.com\/example\/local-only"/);
   assert.doesNotMatch(html, />production</);
   assert.doesNotMatch(html, />staging</);
-  assert.doesNotMatch(html, />production \(monitoring\)</);
-  assert.doesNotMatch(html, />staging \(monitoring\)</);
+  assert.doesNotMatch(html, />monitoring</);
+});
+
+test("Homepage.renderProjects shows app links without parentheses when monitoring is missing", () => {
+  const Homepage = loadHomepage();
+  const html = Homepage.renderProjects([
+    {
+      id: "no-dashboards",
+      name: "No Dashboards",
+      description: "A hosted app that does not have Grafana dashboards yet.",
+      production: "https://example.com",
+      staging: "https://stg.example.com",
+      repository: "https://github.com/example/no-dashboards",
+    },
+  ]);
+  assert.match(html, />production</);
+  assert.match(html, />staging</);
+  assert.match(html, />repository</);
+  assert.doesNotMatch(html, />monitoring</);
+  assert.doesNotMatch(html, /\(monitoring\)/);
 });
 
 test("Homepage.bumpVisitorCounter increments local storage", () => {
