@@ -58,8 +58,18 @@
         if (p.production) {
           links.push(externalLink(String(p.production), "production"));
         }
+        if (p.productionMonitoring) {
+          links.push(
+            externalLink(String(p.productionMonitoring), "production (monitoring)")
+          );
+        }
         if (p.staging) {
           links.push(externalLink(String(p.staging), "staging"));
+        }
+        if (p.stagingMonitoring) {
+          links.push(
+            externalLink(String(p.stagingMonitoring), "staging (monitoring)")
+          );
         }
         if (p.repository) {
           links.push(externalLink(String(p.repository), "repository"));
@@ -98,7 +108,7 @@
       return;
     }
 
-    fetch("projects.json?v=5")
+    fetch("projects.json?v=6")
       .then(function (res) {
         if (!res.ok) {
           throw new Error("HTTP " + res.status);
