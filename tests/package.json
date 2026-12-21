@@ -9,7 +9,7 @@
     "test:e2e:install": "playwright install --with-deps chromium"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "serve": "14.2.8",
     "minimatch": "file:vendor/minimatch"
   },
