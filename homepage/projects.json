@@ -4,7 +4,9 @@
     "name": "Block Drop",
     "description": "Block Drop is a falling-block puzzle game in the spirit of that classic genre. Pieces drop on a grid; you move and rotate them so filled lines clear, the score climbs, and later pieces fall faster. The game itself is a static page of HTML, CSS, and plain JavaScript — no framework, bundler, or build step. A small high-scores API sits behind it so scores can be recorded across visits. It is a private toy app I run on my own domain.",
     "production": "https://blockdrop.7oas7er.com",
+    "productionMonitoring": "https://joyfulraspberry90.grafana.net/d/block-drop-prod",
     "staging": "https://blockdrop-stg.7oas7er.com",
+    "stagingMonitoring": "https://joyfulraspberry90.grafana.net/d/block-drop-stg",
     "repository": "https://github.com/7oas7er/block-drop"
   },
   {
@@ -12,7 +14,9 @@
     "name": "DressMe",
     "description": "DressMe is a personal wardrobe catalog aimed at classic menswear. You capture items with photos and attributes, browse what you own, and ask for outfit ideas for a given occasion. Suggestions come back as three looks drawn only from your catalog, shown as flat-lay collages of your actual pieces. The app is private and sign-in gated so the wardrobe stays yours. Catalog first; outfit suggestions follow from what you have logged.",
     "production": "https://dressme.7oas7er.com",
+    "productionMonitoring": "https://joyfulraspberry90.grafana.net/d/dressme-prod",
     "staging": "https://dressme-stg.7oas7er.com",
+    "stagingMonitoring": "https://joyfulraspberry90.grafana.net/d/dressme-stg",
     "repository": "https://github.com/7oas7er/dressme"
   },
   {
@@ -20,7 +24,9 @@
     "name": "Netrunner",
     "description": "Netrunner is a Classic Netrunner card catalog. Browse the full set, generate random Runner and Corp starters, or open Limited, Proteus, and Classic boosters. The site is static HTML, CSS, and JavaScript — a cards-only rebuild of an earlier Play Framework / Scala version from 2017. There is no account system and no deck-builder backend; it is meant for browsing and random draws. Duplicate cards are allowed in random packs, same as the original app.",
     "production": "https://netrunner.7oas7er.com",
+    "productionMonitoring": "https://joyfulraspberry90.grafana.net/d/netrunner-prod",
     "staging": "https://netrunner-stg.7oas7er.com",
+    "stagingMonitoring": "https://joyfulraspberry90.grafana.net/d/netrunner-stg",
     "repository": "https://github.com/7oas7er/netrunner"
   },
   {
@@ -28,7 +34,9 @@
     "name": "FUBoot Tours",
     "description": "FUBoot Tours is a VRML mini-game from a Freie Universität Berlin course on web-based 3D application development, around 2003. You steer a submarine through a virtual sea around the former Soviet submarine harbour of Murmansk, with an open-sea world and a harbour scavenger hunt. It originally needed the Blaxxun Contact VRML plugin on a Pentium III–era PC with 3D acceleration. Modern browsers can play it through X_ITE instead of the old plugin. Authors were Andreas Gramm, Philipp Heroven, Oliver Kudell, and Frank Schlesinger.",
     "production": "https://fuboot.7oas7er.com",
+    "productionMonitoring": "https://joyfulraspberry90.grafana.net/d/fuboot-tours-prod",
     "staging": "https://fuboot-stg.7oas7er.com",
+    "stagingMonitoring": "https://joyfulraspberry90.grafana.net/d/fuboot-tours-stg",
     "repository": "https://github.com/7oas7er/fuboot-tours"
   },
   {
@@ -36,7 +44,9 @@
     "name": "Long Way Home",
     "description": "Long Way Home is a map of Middle-earth that shows where each member of the Fellowship is today, built to be a live Mac desktop wallpaper. The site is static HTML and plain JavaScript with no build step: the calendar maps onto a two-year story cycle anchored at real 22 Sep 2026 = 22 Sep 3018 (Third Age), then repeats. Icons move along interpolated routes between named places; hover an icon to see the name. The repo stays private because the map image is a personal copy, and live hosts sit behind Cloudflare Access.",
     "production": "https://longwayhome.7oas7er.com",
+    "productionMonitoring": "https://joyfulraspberry90.grafana.net/d/long-way-home-prod",
     "staging": "https://longwayhome-stg.7oas7er.com",
+    "stagingMonitoring": "https://joyfulraspberry90.grafana.net/d/long-way-home-stg",
     "repository": "https://github.com/7oas7er/long-way-home"
   },
   {
