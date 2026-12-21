@@ -44,14 +44,46 @@ test("projects.json lists known sibling apps with real hosts", () => {
   assert.ok(projects.length >= 3);
   const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
   assert.equal(byId["block-drop"].production, "https://blockdrop.7oas7er.com");
+  assert.equal(
+    byId["block-drop"].productionMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/block-drop-prod"
+  );
   assert.equal(byId["block-drop"].staging, "https://blockdrop-stg.7oas7er.com");
+  assert.equal(
+    byId["block-drop"].stagingMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/block-drop-stg"
+  );
   assert.equal(byId["block-drop"].repository, "https://github.com/7oas7er/block-drop");
   assert.equal(byId.dressme.production, "https://dressme.7oas7er.com");
+  assert.equal(
+    byId.dressme.productionMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/dressme-prod"
+  );
+  assert.equal(
+    byId.dressme.stagingMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/dressme-stg"
+  );
   assert.equal(byId.dressme.repository, "https://github.com/7oas7er/dressme");
   assert.equal(byId.netrunner.production, "https://netrunner.7oas7er.com");
+  assert.equal(
+    byId.netrunner.productionMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/netrunner-prod"
+  );
+  assert.equal(
+    byId.netrunner.stagingMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/netrunner-stg"
+  );
   assert.equal(byId.netrunner.repository, "https://github.com/7oas7er/netrunner");
   assert.equal(byId["fuboot-tours"].production, "https://fuboot.7oas7er.com");
+  assert.equal(
+    byId["fuboot-tours"].productionMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/fuboot-tours-prod"
+  );
   assert.equal(byId["fuboot-tours"].staging, "https://fuboot-stg.7oas7er.com");
+  assert.equal(
+    byId["fuboot-tours"].stagingMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/fuboot-tours-stg"
+  );
   assert.equal(
     byId["fuboot-tours"].repository,
     "https://github.com/7oas7er/fuboot-tours"
@@ -61,8 +93,16 @@ test("projects.json lists known sibling apps with real hosts", () => {
     "https://longwayhome.7oas7er.com"
   );
   assert.equal(
+    byId["long-way-home"].productionMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/long-way-home-prod"
+  );
+  assert.equal(
     byId["long-way-home"].staging,
     "https://longwayhome-stg.7oas7er.com"
+  );
+  assert.equal(
+    byId["long-way-home"].stagingMonitoring,
+    "https://joyfulraspberry90.grafana.net/d/long-way-home-stg"
   );
   assert.equal(
     byId["long-way-home"].repository,
@@ -74,6 +114,8 @@ test("projects.json lists known sibling apps with real hosts", () => {
   );
   assert.equal(byId["swiss-army-knife"].production, undefined);
   assert.equal(byId["swiss-army-knife"].staging, undefined);
+  assert.equal(byId["swiss-army-knife"].productionMonitoring, undefined);
+  assert.equal(byId["swiss-army-knife"].stagingMonitoring, undefined);
   for (const p of projects) {
     assert.ok(
       typeof p.description === "string" && p.description.length > 80,
@@ -90,7 +132,9 @@ test("Homepage.renderProjects emits headline, description, and links", () => {
       name: "Demo <App>",
       description: "A & B. More detail here.",
       production: "https://example.com",
+      productionMonitoring: "https://joyfulraspberry90.grafana.net/d/demo-prod",
       staging: "https://stg.example.com",
+      stagingMonitoring: "https://joyfulraspberry90.grafana.net/d/demo-stg",
       repository: "https://github.com/example/demo",
     },
   ]);
@@ -98,13 +142,22 @@ test("Homepage.renderProjects emits headline, description, and links", () => {
   assert.match(html, /Demo &lt;App&gt;/);
   assert.match(html, /A &amp; B\. More detail here\./);
   assert.match(html, /href="https:\/\/example.com"/);
+  assert.match(html, /href="https:\/\/joyfulraspberry90\.grafana\.net\/d\/demo-prod"/);
   assert.match(html, /href="https:\/\/stg\.example\.com"/);
+  assert.match(html, /href="https:\/\/joyfulraspberry90\.grafana\.net\/d\/demo-stg"/);
   assert.match(html, /href="https:\/\/github\.com\/example\/demo"/);
   assert.match(html, /target="_blank"/);
   assert.match(html, /rel="noopener noreferrer"/);
   assert.match(html, />production</);
+  assert.match(html, />monitoring</);
   assert.match(html, />staging</);
   assert.match(html, />repository</);
+  assert.doesNotMatch(html, />production \(monitoring\)</);
+  assert.doesNotMatch(html, />staging \(monitoring\)</);
+  assert.match(
+    html,
+    />production<\/a> \(<a href="https:\/\/joyfulraspberry90\.grafana\.net\/d\/demo-prod"[^>]*>monitoring<\/a>\) &nbsp;\|&nbsp; <a href="https:\/\/stg\.example\.com"[^>]*>staging<\/a> \(<a href="https:\/\/joyfulraspberry90\.grafana\.net\/d\/demo-stg"[^>]*>monitoring<\/a>\) &nbsp;\|&nbsp; <a href="https:\/\/github\.com\/example\/demo"/
+  );
   assert.match(html, /<font face="Verdana/);
   assert.doesNotMatch(html, /<tr[\s>]/);
   assert.doesNotMatch(html, /<table[\s>]/);
@@ -124,6 +177,26 @@ test("Homepage.renderProjects omits missing production and staging links", () =>
   assert.match(html, /href="https:\/\/github\.com\/example\/local-only"/);
   assert.doesNotMatch(html, />production</);
   assert.doesNotMatch(html, />staging</);
+  assert.doesNotMatch(html, />monitoring</);
+});
+
+test("Homepage.renderProjects shows app links without parentheses when monitoring is missing", () => {
+  const Homepage = loadHomepage();
+  const html = Homepage.renderProjects([
+    {
+      id: "no-dashboards",
+      name: "No Dashboards",
+      description: "A hosted app that does not have Grafana dashboards yet.",
+      production: "https://example.com",
+      staging: "https://stg.example.com",
+      repository: "https://github.com/example/no-dashboards",
+    },
+  ]);
+  assert.match(html, />production</);
+  assert.match(html, />staging</);
+  assert.match(html, />repository</);
+  assert.doesNotMatch(html, />monitoring</);
+  assert.doesNotMatch(html, /\(monitoring\)/);
 });
 
 test("Homepage.bumpVisitorCounter increments local storage", () => {
